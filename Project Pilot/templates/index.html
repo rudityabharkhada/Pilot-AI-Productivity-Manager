@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Project Pilot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="background-grid"></div>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo-box">
+            <div class="logo">⚡</div>
+            <div>
+                <h2>Project Pilot</h2>
+                <p>AI Productivity OS</p>
+            </div>
+        </div>
+
+        <nav>
+            <a class="active" href="/">Overview</a>
+            <a href="/add-task">Add Task</a>
+            <a href="/saved-tasks">Saved Tasks</a>
+            <a href="/calendar">Calendar</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+
+        <div class="ai-status">
+            <span></span>
+            <div>
+                <h4>AI Planner Online</h4>
+                <p>Calendar auto-sync active</p>
+            </div>
+        </div>
+    </aside>
+
+    <main class="content">
+
+        <section class="hero-card">
+            <div>
+                <p class="tag">AI Calendar Productivity Manager</p>
+                <h1>Plan smarter. Focus deeper. Execute faster.</h1>
+                <p class="hero-text">
+                    Your default calendar is already active till December 2027. Add productivity tasks and AI will break them into micro-steps, find free slots, and auto-book your calendar.
+                </p>
+
+                <div class="button-row">
+                    <a class="btn primary" href="/add-task">Add Productivity Task</a>
+                    <a class="btn secondary" href="/saved-tasks">Plan 2-3 Tasks</a>
+                    <a class="btn ghost" href="/calendar">View Calendar</a>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="glow-orb"></div>
+                <h3>AI Scheduling Flow</h3>
+
+                <div class="flow-card">
+                    <b>01</b>
+                    <span>Reads task deadline and priority</span>
+                </div>
+
+                <div class="flow-card">
+                    <b>02</b>
+                    <span>Breaks task into micro-steps</span>
+                </div>
+
+                <div class="flow-card">
+                    <b>03</b>
+                    <span>Books free calendar slots automatically</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="kpi-section">
+            <div class="kpi-card">
+                <p>Total Tasks</p>
+                <h2>{{ dashboard.total_tasks or 0 }}</h2>
+            </div>
+
+            <div class="kpi-card">
+                <p>Completed</p>
+                <h2>{{ dashboard.completed_tasks or 0 }}</h2>
+            </div>
+
+            <div class="kpi-card">
+                <p>Pending</p>
+                <h2>{{ dashboard.pending_tasks or 0 }}</h2>
+            </div>
+
+            <div class="kpi-card">
+                <p>AI Booked Slots</p>
+                <h2>{{ dashboard.planned_slots or 0 }}</h2>
+            </div>
+        </section>
+
+        <section class="split-grid">
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="tag">Calendar Preview</p>
+                        <h2>Default calendar already active</h2>
+                    </div>
+                    <a href="/calendar">Open Calendar</a>
+                </div>
+
+                <div class="timeline">
+                    {% for event in events %}
+                    <div class="timeline-item {{ event.type }}">
+                        <div>
+                            <h4>{{ event.title }}</h4>
+                            <p>{{ event.date }} | {{ event.start_time }} - {{ event.end_time }}</p>
+                        </div>
+                        <span>{{ event.type }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <p class="tag">Saved Tasks</p>
+                        <h2>Latest productivity tasks</h2>
+                    </div>
+                    <a href="/add-task">Add New</a>
+                </div>
+
+                {% if tasks %}
+                    {% for task in tasks[:5] %}
+                    <div class="task-mini">
+                        <div>
+                            <h4>{{ task.task_name }}</h4>
+                            <p>Deadline: {{ task.deadline }} | {{ task.estimated_minutes }} mins</p>
+                        </div>
+                        <span class="badge {{ task.priority }}">{{ task.priority }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-box">
+                        <h3>No tasks added yet</h3>
+                        <p>Add your first productivity task to start AI planning.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

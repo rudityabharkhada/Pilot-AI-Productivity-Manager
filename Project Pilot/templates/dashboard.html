@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="background-grid"></div>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo-box">
+            <div class="logo">⚡</div>
+            <div>
+                <h2>Project Pilot</h2>
+                <p>AI Productivity OS</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/">Overview</a>
+            <a href="/add-task">Add Task</a>
+            <a href="/saved-tasks">Saved Tasks</a>
+            <a href="/calendar">Calendar</a>
+            <a class="active" href="/dashboard">Dashboard</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <section class="page-title">
+            <p class="tag">Performance Intelligence</p>
+            <h1>Productivity Dashboard</h1>
+            <p>KPIs based on urgency, goal type, priority, AI booked slots and weekly workload.</p>
+        </section>
+
+        <section class="kpi-section">
+            <div class="kpi-card">
+                <p>Total Tasks</p>
+                <h2>{{ data.get("total_tasks", 0) }}</h2>
+            </div>
+
+            <div class="kpi-card">
+                <p>Completed</p>
+                <h2>{{ data.get("completed_tasks", 0) }}</h2>
+            </div>
+
+            <div class="kpi-card">
+                <p>Pending</p>
+                <h2>{{ data.get("pending_tasks", 0) }}</h2>
+            </div>
+
+            <div class="kpi-card">
+                <p>AI Booked Slots</p>
+                <h2>{{ data.get("planned_slots", 0) }}</h2>
+            </div>
+
+            <div class="kpi-card">
+                <p>Deadline Risk</p>
+                <h2>{{ data.get("deadline_risk", 0) }}</h2>
+            </div>
+
+            <div class="kpi-card">
+                <p>Completion Rate</p>
+                <h2>{{ data.get("completion_rate", 0) }}%</h2>
+            </div>
+        </section>
+
+        <section class="chart-grid">
+            <div class="panel">
+                <h2>Goal Type Distribution</h2>
+                <canvas id="goalChart"></canvas>
+            </div>
+
+            <div class="panel">
+                <h2>Priority Breakdown</h2>
+                <canvas id="priorityChart"></canvas>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Weekly AI Booked Workload</h2>
+            <canvas id="workloadChart"></canvas>
+        </section>
+
+        <section class="panel">
+            <p class="tag">AI Recommendations</p>
+            <h2>How to improve planning</h2>
+
+            {% for tip in data.get("improvement_tips", []) %}
+                <div class="tip-line">💡 {{ tip }}</div>
+            {% endfor %}
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    const goalLabels = JSON.parse('{{ goal_labels_json | safe }}');
+    const goalValues = JSON.parse('{{ goal_values_json | safe }}');
+
+    const priorityLabels = JSON.parse('{{ priority_labels_json | safe }}');
+    const priorityValues = JSON.parse('{{ priority_values_json | safe }}');
+
+    const workloadLabels = JSON.parse('{{ workload_labels_json | safe }}');
+    const workloadValues = JSON.parse('{{ workload_values_json | safe }}');
+
+    new Chart(document.getElementById("goalChart"), {
+        type: "doughnut",
+        data: {
+            labels: goalLabels.length > 0 ? goalLabels : ["No Data"],
+            datasets: [{
+                data: goalValues.length > 0 ? goalValues : [1],
+                backgroundColor: ["#00e5ff", "#7b61ff", "#00ff9d", "#ffd166", "#ff6f96"],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#dbeafe"
+                    }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("priorityChart"), {
+        type: "bar",
+        data: {
+            labels: priorityLabels.length > 0 ? priorityLabels : ["No Data"],
+            datasets: [{
+                label: "Tasks",
+                data: priorityValues.length > 0 ? priorityValues : [0],
+                backgroundColor: ["#00ff9d", "#ffd166", "#ff6f96"],
+                borderRadius: 12
+            }]
+        },
+        options: {
+            scales: {
+                x: {
+                    ticks: { color: "#dbeafe" },
+                    grid: { color: "rgba(255,255,255,0.08)" }
+                },
+                y: {
+                    ticks: { color: "#dbeafe" },
+                    grid: { color: "rgba(255,255,255,0.08)" }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#dbeafe"
+                    }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("workloadChart"), {
+        type: "line",
+        data: {
+            labels: workloadLabels.length > 0 ? workloadLabels : ["No Data"],
+            datasets: [{
+                label: "Booked Slots",
+                data: workloadValues.length > 0 ? workloadValues : [0],
+                borderColor: "#00e5ff",
+                backgroundColor: "rgba(0,229,255,0.15)",
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            scales: {
+                x: {
+                    ticks: { color: "#dbeafe" },
+                    grid: { color: "rgba(255,255,255,0.08)" }
+                },
+                y: {
+                    ticks: { color: "#dbeafe" },
+                    grid: { color: "rgba(255,255,255,0.08)" }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#dbeafe"
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

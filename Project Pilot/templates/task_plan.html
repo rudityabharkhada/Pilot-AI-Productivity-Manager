@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Saved AI Plan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=50">
+</head>
+<body>
+
+<div class="background-grid"></div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-box">
+            <div class="logo">⚡</div>
+            <div>
+                <h2>Project Pilot</h2>
+                <p>AI Productivity OS</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/">Overview</a>
+            <a href="/add-task">Add Task</a>
+            <a href="/saved-tasks">Saved Tasks</a>
+            <a href="/calendar">Calendar</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        {% if plan and plan.ai_data %}
+        <section class="page-title">
+            <p class="tag">Saved AI Plan</p>
+            <h1>{{ plan.task.task_name }}</h1>
+            <p>This plan is saved permanently and can be viewed anytime.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Task Details</h2>
+            <p><b>Deadline:</b> {{ plan.task.deadline }}</p>
+            <p><b>Goal Type:</b> {{ plan.task.goal_type }}</p>
+            <p><b>Priority:</b> {{ plan.task.priority }}</p>
+            <p><b>AI Estimated Time:</b> {{ plan.ai_data.ai_estimated_minutes }} minutes</p>
+            <p><b>Priority Score:</b> {{ plan.ai_data.priority_score }}</p>
+        </section>
+
+        <section class="panel">
+            <h2>Micro-Step Breakdown</h2>
+
+            <div class="micro-grid">
+                {% for step in plan.ai_data.micro_steps %}
+                <div class="micro-card">
+                    <span>{{ loop.index }}</span>
+                    <p>{{ step }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Booked Calendar Slots</h2>
+
+            <table>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Micro Step</th>
+                </tr>
+
+                {% for slot in plan.booked_slots %}
+                <tr>
+                    <td>{{ slot.planned_date }}</td>
+                    <td>{{ slot.start_time }} - {{ slot.end_time }}</td>
+                    <td>{{ slot.micro_step }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </section>
+
+        <section class="panel">
+            <h2>AI Suggestions</h2>
+
+            <h3>Focus Tip</h3>
+            <p>{{ plan.ai_data.focus_tip }}</p>
+
+            <h3>Motivation</h3>
+            <p>{{ plan.ai_data.motivation }}</p>
+
+            <h3>Recommendations</h3>
+            {% for tip in plan.ai_data.tips %}
+                <div class="tip-line">💡 {{ tip }}</div>
+            {% endfor %}
+        </section>
+
+        {% else %}
+        <section class="panel">
+            <h1>No AI plan found</h1>
+            <p>Please generate an AI plan first.</p>
+        </section>
+        {% endif %}
+
+        <div class="button-row">
+            <a class="btn primary" href="/calendar">View Calendar</a>
+            <a class="btn secondary" href="/saved-tasks">Back to Tasks</a>
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>

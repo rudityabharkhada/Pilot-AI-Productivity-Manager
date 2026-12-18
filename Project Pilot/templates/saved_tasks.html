@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Saved Tasks</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=50">
+</head>
+<body>
+
+<div class="background-grid"></div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-box">
+            <div class="logo">⚡</div>
+            <div>
+                <h2>Project Pilot</h2>
+                <p>AI Productivity OS</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/">Overview</a>
+            <a href="/add-task">Add Task</a>
+            <a class="active" href="/saved-tasks">Saved Tasks</a>
+            <a href="/calendar">Calendar</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <section class="page-title">
+            <p class="tag">Async Task Control Centre</p>
+            <h1>Select up to 3 tasks</h1>
+            <p>AI thinking will run asynchronously. Breakdown, estimated time and suggestions will appear after AI responds.</p>
+        </section>
+
+        <section class="panel">
+            {% if tasks %}
+            <form method="POST" action="/planning-progress">
+                <table>
+                    <tr>
+                        <th>Select</th>
+                        <th>Task</th>
+                        <th>Deadline</th>
+                        <th>Goal</th>
+                        <th>Priority</th>
+                        <th>Importance</th>
+                        <th>AI Time</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                        <th>Plan</th>
+                    </tr>
+
+                    {% for task in tasks %}
+                    <tr>
+                        <td>
+                            <input class="task-check" type="checkbox" name="task_ids" value="{{ task.id }}">
+                        </td>
+                        <td class="bold">{{ task.task_name }}</td>
+                        <td>{{ task.deadline }}</td>
+                        <td>{{ task.goal_type }}</td>
+                        <td><span class="badge {{ task.priority }}">{{ task.priority }}</span></td>
+                        <td>{{ task.importance }}</td>
+                        <td>{{ task.ai_estimated_minutes or "AI pending" }}</td>
+                        <td>{{ task.priority_score or "AI pending" }}</td>
+                        <td>{{ task.status }}</td>
+                        <td>
+                            <a class="small-btn" href="/task-plan/{{ task.id }}">View AI Plan</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+
+                <button class="btn primary wide" type="submit">
+                    Generate Async AI Plan
+                </button>
+            </form>
+            {% else %}
+                <div class="empty-box">
+                    <h3>No tasks available</h3>
+                    <p>Add productivity tasks first.</p>
+                    <a class="btn primary" href="/add-task">Add Task</a>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</div>
+
+<script>
+const checks = document.querySelectorAll(".task-check");
+
+checks.forEach(check => {
+    check.addEventListener("change", () => {
+        const selected = document.querySelectorAll(".task-check:checked");
+        if (selected.length > 3) {
+            check.checked = false;
+            alert("You can select maximum 3 tasks at a time.");
+        }
+    });
+});
+</script>
+
+</body>
+</html>

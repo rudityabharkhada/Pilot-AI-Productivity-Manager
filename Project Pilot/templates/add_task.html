@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Task</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="background-grid"></div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-box">
+            <div class="logo">⚡</div>
+            <div>
+                <h2>Project Pilot</h2>
+                <p>AI Productivity OS</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/">Overview</a>
+            <a class="active" href="/add-task">Add Task</a>
+            <a href="/saved-tasks">Saved Tasks</a>
+            <a href="/calendar">Calendar</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <section class="page-title">
+            <p class="tag">Productivity Input</p>
+            <h1>Add a task for AI planning</h1>
+            <p>AI will decide estimated time, priority score, micro-steps and calendar slots.</p>
+        </section>
+
+        <section class="panel form-panel">
+            <form method="POST">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Task Name</label>
+                        <input type="text" name="task_name" required placeholder="Example: Python Mock Exam Prep">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Deadline</label>
+                        <input type="date" name="deadline" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select name="priority">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Energy Level</label>
+                        <select name="energy_level">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Focus Level</label>
+                        <select name="focus_level">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Goal Type</label>
+                        <select name="goal_type">
+                            <option value="study">Study</option>
+                            <option value="project">Project</option>
+                            <option value="fitness">Fitness</option>
+                            <option value="work">Work</option>
+                            <option value="personal">Personal</option>
+                            <option value="skill">Skill Learning</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Importance</label>
+                        <select name="importance">
+                            <option value="critical">Critical</option>
+                            <option value="normal">Normal</option>
+                            <option value="flexible">Flexible</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn primary" type="submit">Save Task</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <p class="tag">Saved Automatically</p>
+                    <h2>Previous saved tasks</h2>
+                </div>
+                <a href="/saved-tasks">Plan 2-3 Tasks</a>
+            </div>
+
+            {% if tasks %}
+            <table>
+                <tr>
+                    <th>Task</th>
+                    <th>Deadline</th>
+                    <th>Goal</th>
+                    <th>Priority</th>
+                    <th>AI Time</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ task.task_name }}</td>
+                    <td>{{ task.deadline }}</td>
+                    <td>{{ task.goal_type }}</td>
+                    <td><span class="badge {{ task.priority }}">{{ task.priority }}</span></td>
+                    <td>{{ task.ai_estimated_minutes or "AI pending" }}</td>
+                    <td>{{ task.priority_score or "AI pending" }}</td>
+                    <td>{{ task.status }}</td>
+                    <td>
+                        <a class="small-btn" href="/complete-task/{{ task.id }}">Complete</a>
+                        <a class="small-btn danger-btn" href="/delete-task/{{ task.id }}">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+                <div class="empty-box">
+                    <h3>No saved tasks yet</h3>
+                    <p>Once you save a task, it will appear here.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

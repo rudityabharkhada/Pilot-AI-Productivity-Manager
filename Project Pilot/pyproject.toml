@@ -1,0 +1,23 @@
+[project]
+name = "project-pilot"
+version = "1.0.0"
+description = "AI Calendar Productivity Manager"
+requires-python = ">=3.10"
+
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "flask",
+    "pydantic",
+    "requests",
+    "python-dotenv",
+    "psycopg2-binary",
+    "pytest",
+    "httpx",
+    "pytest-asyncio>=1.3.0",
+    "pytest-cov"   # Added by Amitabha
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

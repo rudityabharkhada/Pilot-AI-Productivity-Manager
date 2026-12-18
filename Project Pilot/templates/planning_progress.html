@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Planning Progress</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=50">
+</head>
+<body>
+
+<div class="background-grid"></div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-box">
+            <div class="logo">⚡</div>
+            <div>
+                <h2>Project Pilot</h2>
+                <p>AI Productivity OS</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/">Overview</a>
+            <a href="/add-task">Add Task</a>
+            <a class="active" href="/saved-tasks">Saved Tasks</a>
+            <a href="/calendar">Calendar</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <section class="page-title">
+            <p class="tag">Live AI Thinking</p>
+            <h1>AI is preparing your productivity plan</h1>
+            <p>This animation is shown only while the LLM is generating task breakdown, time estimate and recommendations.</p>
+        </section>
+
+        <section class="ai-thinking-panel">
+            <div class="ai-loader">
+                <div class="pulse-ring"></div>
+                <div class="ai-core">AI</div>
+            </div>
+
+            <div>
+                <h2 id="thinkingText">AI is thinking...</h2>
+                <p id="thinkingSubText">Analysing deadline, priority, focus level and task type.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>AI Thinking Progress</h2>
+            <div id="progressList" class="progress-list"></div>
+        </section>
+
+        <section class="panel">
+            <h2>AI Response</h2>
+            <div id="resultContainer"></div>
+        </section>
+
+        <div class="button-row">
+            <a class="btn primary" href="/calendar">View Updated Calendar</a>
+            <a class="btn secondary" href="/dashboard">View Dashboard</a>
+            <a class="btn ghost" href="/saved-tasks">Back to Tasks</a>
+        </div>
+
+    </main>
+</div>
+
+<script>
+const taskIds = "{{ task_ids }}";
+const progressList = document.getElementById("progressList");
+const resultContainer = document.getElementById("resultContainer");
+const thinkingText = document.getElementById("thinkingText");
+const thinkingSubText = document.getElementById("thinkingSubText");
+
+function addProgress(message) {
+    const div = document.createElement("div");
+    div.className = "tip-line";
+    div.innerText = "⚡ " + message;
+    progressList.appendChild(div);
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function addMicroStepsOneByOne(container, steps) {
+    for (let i = 0; i < steps.length; i++) {
+        await sleep(450);
+
+        const card = document.createElement("div");
+        card.className = "micro-card appear";
+        card.innerHTML = `
+            <span>${i + 1}</span>
+            <p>${steps[i]}</p>
+        `;
+
+        container.appendChild(card);
+    }
+}
+
+async function addAiOnlyResponse(aiResult) {
+    const task = aiResult.task;
+    const aiData = aiResult.ai_data;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "result-panel";
+
+    wrapper.innerHTML = `
+        <div class="result-header">
+            <div>
+                <p class="tag">AI Response Generated</p>
+                <h2>${task.task_name}</h2>
+                <p>AI Estimated Time: ${aiData.ai_estimated_minutes} mins | Priority Score: ${aiData.priority_score}</p>
+            </div>
+            <span class="badge ${task.priority}">${task.priority}</span>
+        </div>
+
+        <h3>Micro-Step Breakdown</h3>
+        <div class="micro-grid" id="ai-only-steps-${task.id}"></div>
+
+        <div class="tips-box">
+            <h3>AI Reason</h3>
+            <p>${aiData.ai_reason}</p>
+
+            <h3>Focus Tip</h3>
+            <p>${aiData.focus_tip}</p>
+        </div>
+    `;
+
+    resultContainer.appendChild(wrapper);
+
+    const stepsContainer = document.getElementById(`ai-only-steps-${task.id}`);
+    await addMicroStepsOneByOne(stepsContainer, aiData.micro_steps);
+}
+
+function addFinalCalendarResult(result) {
+    if (!result.task) {
+        return;
+    }
+
+    const task = result.task;
+    const bookedSlots = result.booked_slots || [];
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "result-panel";
+
+    wrapper.innerHTML = `
+        <div class="result-header">
+            <div>
+                <p class="tag">Calendar Booking Completed</p>
+                <h2>${task.task_name}</h2>
+                <p>${result.scheduling_warning}</p>
+            </div>
+            <span class="badge ${task.priority}">${task.priority}</span>
+        </div>
+
+        <h3>Booked Calendar Slots</h3>
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Micro Step</th>
+            </tr>
+            ${
+                bookedSlots.length > 0
+                ? bookedSlots.map(slot => `
+                    <tr>
+                        <td>${slot.planned_date}</td>
+                        <td>${slot.start_time} - ${slot.end_time}</td>
+                        <td>${slot.micro_step}</td>
+                    </tr>
+                `).join("")
+                : `<tr><td colspan="3">No slots were available before deadline.</td></tr>`
+            }
+        </table>
+
+        <div class="warning-box">
+            <h3>Flexible Planning Suggestions</h3>
+            ${
+                result.flexible_suggestions.map(tip => `
+                    <div class="tip-line">💡 ${tip}</div>
+                `).join("")
+            }
+        </div>
+
+        <div class="button-row">
+            <a class="btn secondary" href="/task-plan/${task.id}">View This Plan Later</a>
+        </div>
+    `;
+
+    resultContainer.appendChild(wrapper);
+}
+
+const eventSource = new EventSource(`/plan-progress-stream?task_ids=${taskIds}`);
+
+eventSource.onmessage = async function(event) {
+    const data = JSON.parse(event.data);
+
+    if (data.status === "started") {
+        thinkingText.innerText = "AI is thinking...";
+        thinkingSubText.innerText = data.message;
+        addProgress(data.message);
+    }
+
+    if (data.status === "thinking") {
+        thinkingText.innerText = "AI is thinking...";
+        thinkingSubText.innerText = data.message;
+        addProgress(data.message);
+    }
+
+    if (data.status === "ai_ready") {
+        thinkingText.innerText = "AI response received";
+        thinkingSubText.innerText = data.message;
+        addProgress(data.message);
+        await addAiOnlyResponse(data.result);
+    }
+
+    if (data.status === "task_completed") {
+        thinkingText.innerText = "Calendar booking completed";
+        thinkingSubText.innerText = data.message;
+        addProgress(data.message);
+        addFinalCalendarResult(data.result);
+    }
+
+    if (data.status === "completed") {
+        thinkingText.innerText = "Planning completed";
+        thinkingSubText.innerText = "AI response is saved permanently and calendar is updated.";
+        addProgress(data.message);
+        eventSource.close();
+    }
+};
+
+eventSource.onerror = function() {
+    eventSource.close();
+};
+</script>
+
+</body>
+</html>

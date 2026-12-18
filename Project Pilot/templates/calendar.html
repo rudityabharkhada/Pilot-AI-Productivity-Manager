@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calendar</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+</head>
+<body>
+
+<div class="background-grid"></div>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-box">
+            <div class="logo">⚡</div>
+            <div>
+                <h2>Project Pilot</h2>
+                <p>AI Productivity OS</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/">Overview</a>
+            <a href="/add-task">Add Task</a>
+            <a href="/saved-tasks">Saved Tasks</a>
+            <a class="active" href="/calendar">Calendar</a>
+            <a href="/dashboard">Dashboard</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <section class="page-title">
+            <p class="tag">Smart Calendar</p>
+            <h1>Month, week and day calendar</h1>
+            <p>Default routine is blocked till December 2027. AI booked tasks appear automatically.</p>
+        </section>
+
+        <section class="panel">
+            <div id="calendar"></div>
+        </section>
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const calendarElement = document.getElementById("calendar");
+
+    const calendar = new FullCalendar.Calendar(calendarElement, {
+        initialView: "dayGridMonth",
+        height: "auto",
+        headerToolbar: {
+            left: "prev,next today",
+            center: "title",
+            right: "dayGridMonth,timeGridWeek,timeGridDay"
+        },
+        events: "/calendar-events",
+        eventDidMount: function(info) {
+            if (info.event.extendedProps.type === "ai_planned") {
+                info.el.style.background = "#00e5ff";
+                info.el.style.borderColor = "#00e5ff";
+                info.el.style.color = "#050816";
+            } else {
+                info.el.style.background = "#7b61ff";
+                info.el.style.borderColor = "#7b61ff";
+                info.el.style.color = "white";
+            }
+        }
+    });
+
+    calendar.render();
+});
+</script>
+
+</body>
+</html>
